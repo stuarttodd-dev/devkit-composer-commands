@@ -1,122 +1,204 @@
-# Package Sample Repository
+# devkit-composer-commands
 
-Welcome to the **Package Sample Repository**! This project aims to help developers by providing a solid foundation for creating and maintaining PHP packages. The goal behind this repository is to simplify technical tests while showcasing your skills in building effective PHP packages.
+A small CLI that makes Composer scripts and dependencies easier to **see**, **search**, **run**, and **maintain**. It finds the nearest `composer.json` (walking up from the current directory), lists scripts with optional filtering, runs them via `composer run-script`, stores **favourites** under `extra.devkit-composer-commands.favourites`, and can **add** / **edit** / **remove** script entries and packages. Before changing `composer.json` directly, it writes `composer.json.bak` next to it.
 
-## Features
+**Main entry point:** In a **TTY terminal**, running the binary with no arguments opens **`manage`** — a full-screen-style interactive UI for scripts, dependencies, autoload, and config. Without a TTY (CI, pipes), the default is **`list`** (script table).
 
-- **Docker Support**: This package includes a sample Dockerfile and docker-compose.yml for easy development and testing. Please ensure you have [Docker Desktop](https://www.docker.com/products/docker-desktop) installed to get started.
+## Quick test (this repo)
 
-- **Composer Scripts**: Leverage Composer for dependency management. The repository comes with useful Composer scripts, including:
-  - `phpcs`: For checking coding standards.
-  - `phpmd`: For code analysis.
-  - `phpstan`: For static analysis.
-  - `rector`: For automated code upgrades and refactoring.
-  - `tests`: Run tests found within the `tests` directory.
-  
-- **Automated Testing**: A GitHub Actions workflow is set up to automatically run tests whenever you push to the repository, ensuring your code remains reliable and up to standards.
+From the project root, after dependencies are installed:
 
-- **Editable Code**: You can modify the code in the `src` directory and add your own unit tests in the `tests` directory to extend functionality.
-
-- **GitHub Template**: The repository includes a template for pull requests that you can customise to fit your project needs.
-
-## Getting Started
-
-1. **Clone the Repository**:
-   ```
-   git clone git@github.com:stuarttodd-dev/package-sample.git
-   ```
-
-2. **Navigate to repo**:
-   ```
-   cd package-sample
-   ```
-
-3. **Set Up Docker**:
-   Ensure Docker Desktop is installed and running. Build Docker container:
-   ```
-   docker compose build
-   ```
-
-4. **Spin up Docker Container**:
-   Run the Docker container:
-   ```
-   docker compose up -d
-   ```
-
-5. **Install Dependencies**:
-   Inside your Docker container, install the project dependencies using Composer:
-   ```
-   docker exec php-composer-package composer install
-   ```
-
-6. **Run the Standards Check**:
-   Execute the following command to check coding standards and static analysis:
-   ```
-   docker exec php-composer-package composer standards:check
-   ```
-
- 7. **Run Tests**:
-   Execute the following command to run tests:
-   ```
-   docker exec php-composer-package composer tests
-   ```
-
-## Sharing Your Package
-
-To make your package publicly accessible, you can either add it to **Packagist** for installation via Composer or adjust your composer.json file to include the VCS URL:
-
-### Option 1. Add to Packagist
-
-Submit your package to [Packagist.org](https://packagist.org).
-
-### Option 2. Add VCS Line in Composer
-
-Adjust your composer.json file to include the VCS URL, e.g to include this:
+```bash
+composer install
+php bin/devkit-composer-commands list
+composer tests
 ```
+
+You should see a table of script names and definitions, then **26 tests passed** from Pest.
+
+**Interactive manager** (needs a real terminal, **PHP 8.4+**):
+
+```bash
+php bin/devkit-composer-commands          # TTY → opens manage (Symfony TUI)
+php bin/devkit-composer-commands manage
+composer commands:manage
+```
+
+In a TTY, menus, prompts, and script-line entry use **[symfony/tui](https://symfony.com/doc/current/tui.html)** — full-screen lists, text input, and a multi-line editor (Ctrl+Enter to submit). Composer command output still uses the console between TUI screens.
+
+Without TUI (non-TTY tests), the same flow uses numbered console menus via `TerminalUi`.
+
+**Main menu sections**
+
+| Section | Actions |
+|---------|---------|
+| Scripts | Add, edit, remove, toggle favourite (with preview + confirm) |
+| Dependencies / Dev deps | Add (Packagist search or `vendor/pkg`), remove via `composer require` / `remove` |
+| Autoload | PSR-4 mappings, classmap/files paths — add, edit, remove |
+| Autoload dev | Same for `autoload-dev` (tests, fixtures, etc.) |
+| Config | Add, edit, remove keys (scalars or JSON values) |
+| Repositories | Add or remove `path`, `vcs`, or `composer` repository entries |
+| Run a script | Pick from list and execute |
+
+**Non-interactive default** (CI, pipes): `php bin/devkit-composer-commands` runs **`list`** instead of `manage`.
+
+**Optional one-liners**
+
+```bash
+php bin/devkit-composer-commands list --filter=tests
+php bin/devkit-composer-commands guide
+php bin/devkit-composer-commands help
+php bin/devkit-composer-commands help run
+```
+
+**Interactive run** (script picker; needs a real terminal):
+
+```bash
+php bin/devkit-composer-commands run
+```
+
+**Run via Composer shortcuts** (same as `php bin/...` in this project):
+
+```bash
+composer commands:list
+composer commands:list -- --filter=tests
+composer commands:guide
+composer commands:help
+```
+
+Use `--` before options when calling through `composer run-script` so Composer does not consume them. For the `commands:*` aliases, pass CLI flags after `--` as shown above.
+
+**Another project** (no `cd` into it):
+
+```bash
+php bin/devkit-composer-commands list --dir=/path/to/other/php/project
+```
+
+---
+
+## Full local setup
+
+1. **Get the code and install dependencies**
+
+   ```bash
+   git clone https://github.com/<you>/devkit-composer-commands.git
+   cd devkit-composer-commands
+   composer install
+   ```
+
+   Or open the folder you already have and run `composer install` there.
+
+2. **Automated tests**
+
+   ```bash
+   composer tests
+   ```
+
+3. **Docker (optional)**
+
+   ```bash
+   docker compose build
+   docker compose run --rm app php bin/devkit-composer-commands list
+   docker compose run --rm app composer tests
+   ```
+
+   The image is `php:8.4-cli` with Composer installed. The project is mounted at `/src`, so local edits are visible in the container. The default `CMD` runs `list` once; override the command as in the examples above.
+
+4. **Use this package from another project** (before Packagist), add to that project’s `composer.json`:
+
+   ```json
+   {
+     "repositories": [
+       {
+         "type": "path",
+         "url": "../devkit-composer-commands"
+       }
+     ],
+     "require": {
+       "devkit/composer-commands": "*"
+     }
+   }
+   ```
+
+   Then `composer update devkit/composer-commands` and add the script aliases from the section below.
+
+---
+
+## Install (from Packagist, when published)
+
+```bash
+composer require devkit/composer-commands
+```
+
+## Wire Composer shortcuts (recommended)
+
+Add to the **consumer** project’s `composer.json`:
+
+```json
 {
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/stuarttodd-dev/package-sample.git" 
-        }
-    ]
+  "scripts": {
+    "commands:list": "vendor/bin/devkit-composer-commands list",
+    "commands:run": "vendor/bin/devkit-composer-commands run",
+    "commands:favourite": "vendor/bin/devkit-composer-commands favourite",
+    "commands:add": "vendor/bin/devkit-composer-commands add",
+    "commands:edit": "vendor/bin/devkit-composer-commands edit",
+    "commands:remove": "vendor/bin/devkit-composer-commands remove",
+    "commands:manage": "vendor/bin/devkit-composer-commands manage",
+    "commands:guide": "vendor/bin/devkit-composer-commands guide",
+    "commands:help": "vendor/bin/devkit-composer-commands help",
+    "commands:cli": "vendor/bin/devkit-composer-commands list-commands"
+  }
 }
 ```
 
-## Tagging Your Releases
+In **this** repo, the same shortcuts use `@php bin/devkit-composer-commands …` so Composer invokes PHP on the checked-in binary. In a consuming project, `vendor/bin/devkit-composer-commands` is the usual entry point.
 
-To create a new release for your package, you can tag your repository using the following commands:
+On Windows, `@php vendor/bin/devkit-composer-commands …` is a reliable alternative to the `.bat` shim.
 
-1. Create a new tag:
-   ```
-   git tag -a v1.0.0 -m "Release version 1.0.0"
-   ```
-3. Push the tag to GitHub:
-   ```
-   git push origin v1.0.0
-   ```
+## Commands reference
 
-## Usage Examples
+| Entry | What it does |
+|--------|----------------|
+| `composer commands:manage` | **Interactive hub** — scripts, dependencies, autoload, config (preview + confirm). |
+| `php bin/devkit-composer-commands` | TTY → `manage`; non-TTY → `list`. |
+| `composer commands:list` | Table of scripts; favourites show `*` in the first column. |
+| `composer commands:list --filter=foo` | Case-insensitive substring on script names. |
+| `composer commands:list -- --filter='/^test/' --regex` | PCRE filter (include delimiters in the pattern). Use `--` when invoked via `composer run-script` style. |
+| `composer commands:run` | Interactive picker when no name is given. |
+| `composer commands:run tests` | Runs the `tests` script via `composer run-script`. |
+| `composer commands:favourite add tests` | Favourite an existing script name. |
+| `composer commands:favourite remove tests` | Remove from favourites. |
+| `composer commands:favourite list` | List favourite names. |
+| `composer commands:add` | Add a script (`--name`, `--line` repeatable, or prompts). |
+| `composer commands:edit` | Edit a script (`--line` or prompts). |
+| `composer commands:remove` | Remove a script (`--force` skips confirmation). |
+| `composer commands:cli` | Same as `list-commands` — this app’s CLI subcommands. |
 
-Once you've pulled down the package (either by adjusing your composer.json with a VCS path or adding it to packagist), it will be stored in your `vendor` folder for local access. 
+Global option: **`--dir` / `-d`** — directory to start searching for `composer.json` (default: current working directory).
 
-Here’s how you can use the `Greeter` class in your PHP project (but obviously it'd be whatever you've coded into your ``src`` directory:
+Help and discovery:
 
-```
-use HalfShellStudios\PackageSample\Greeter;
+- **`list`** (default) — table of **Composer** scripts in the project; this name replaces Symfony’s built-in `list` for that purpose.
+- **`list-commands`** — lists this binary’s **CLI** subcommands (`run`, `favourite`, `add`, …). Shorthand: `composer commands:cli` in this repo.
+- `composer commands:help` or `vendor/bin/devkit-composer-commands help` — Symfony `help` (e.g. `help run` for options).
+- `vendor/bin/devkit-composer-commands help list` — options for the **script** list command.
+- `composer commands:guide` — wiring and workflow notes.
 
-$greeter = new Greeter();
-echo $greeter->sayHello();   // Outputs: Well, hello there!
-echo $greeter->sayGoodbye(); // Outputs: Errr... Goodbye!
-echo $greeter->greet();      // Outputs: Well, hello there! Errr... Goodbye!
-```
+## Behaviour notes
 
-Thats it!
-   
-## Conclusion
+- **Dependencies** — `manage` runs `composer require` / `composer remove` so `composer.lock` stays in sync; Packagist search when you enter a term instead of `vendor/package`.
+- **Autoload / autoload-dev / config** — edited directly in `composer.json` with backup; config values accept `true`/`false`, numbers, strings, or JSON objects/arrays.
+- **Symfony TUI** — filterable full-screen pickers in interactive mode (`symfony/tui` ^8.1).
+- **Run** uses `php vendor/bin/composer run-script <name>` when that file exists, otherwise `composer` on your `PATH`.
+- **Favourites** live in `extra.devkit-composer-commands.favourites`.
+- Saving `composer.json` may normalise formatting (Composer’s JSON writer).
 
-This repository serves as a foundation for creating a PHP package, making it easier for you to develop, test, and maintain your projects. Feel free to modify the code and templates to suit your needs!
+## Requirements
 
-If you have any questions or suggestions, feel free to open an issue in this repository.
+- PHP 8.4+
+- Composer available for `run-script` (local `vendor/bin/composer` or global `composer`)
+- Terminal with ANSI support recommended for `manage` (Symfony TUI)
 
-Happy coding!
+## License
+
+MIT

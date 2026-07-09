@@ -3,7 +3,9 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        container_name: php-composer-package
+        container_name: devkit-composer-commands
         volumes:
             - .:/src
+        working_dir: /src
         tty: true
+        stdin_open: true
