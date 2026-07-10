@@ -3,7 +3,9 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        container_name: devkit-composer-commands
+            pull: true
+        image: devkit-composer-ui:php8.3
+        container_name: devkit-composer-ui
         volumes:
             - .:/src
         working_dir: /src

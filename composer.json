@@ -1,6 +1,10 @@
 {
-    "name": "devkit/composer-commands",
+    "name": "devkit/composer-ui",
     "description": "Structured Composer script discovery, favourites, and execution from the CLI",
+    "homepage": "https://github.com/stuarttodd-dev/devkit-composer-ui",
+    "support": {
+        "source": "https://github.com/stuarttodd-dev/devkit-composer-ui"
+    },
     "keywords": [
         "composer",
         "cli",
@@ -12,7 +16,7 @@
     "version": "1.0.0",
     "license": "MIT",
     "bin": [
-        "bin/devkit-composer-commands"
+        "bin/devkit-composer-ui"
     ],
     "autoload": {
         "psr-4": {
@@ -26,11 +30,13 @@
     ],
     "minimum-stability": "stable",
     "require": {
-        "php": "^8.4",
+        "php": "^8.3",
         "composer/composer": "^2.8",
-        "symfony/console": "^8.0",
-        "symfony/process": "^8.0",
-        "symfony/tui": "^8.1"
+        "symfony/console": "^7.0 || ^8.0",
+        "symfony/process": "^7.0 || ^8.0"
+    },
+    "suggest": {
+        "symfony/tui": "Full-screen interactive UI for manage on PHP 8.4+ (^8.1)"
     },
     "require-dev": {
         "pestphp/pest": "^3.0",
@@ -45,7 +51,7 @@
         "phpcs": "./vendor/bin/phpcs --standard=PSR12 --report=summary src/ bin/",
         "phpcbf": "./vendor/bin/phpcbf --standard=PSR12 src/ bin/",
         "phpmd": "./vendor/bin/phpmd src/ text phpmd.xml",
-        "phpstan": "php -d memory_limit=512M ./vendor/bin/phpstan analyse src/ --level max",
+        "phpstan": "php -d memory_limit=512M ./vendor/bin/phpstan analyse -c phpstan.neon.dist",
         "rector:dry-run": "./vendor/bin/rector process --dry-run",
         "rector": "./vendor/bin/rector process",
         "standards:check": [
@@ -58,16 +64,16 @@
             "@phpcbf",
             "@rector"
         ],
-        "commands:list": "@php bin/devkit-composer-commands list",
-        "commands:run": "@php bin/devkit-composer-commands run",
-        "commands:favourite": "@php bin/devkit-composer-commands favourite",
-        "commands:add": "@php bin/devkit-composer-commands add",
-        "commands:edit": "@php bin/devkit-composer-commands edit",
-        "commands:remove": "@php bin/devkit-composer-commands remove",
-        "commands:manage": "@php bin/devkit-composer-commands manage",
-        "commands:guide": "@php bin/devkit-composer-commands guide",
-        "commands:help": "@php bin/devkit-composer-commands help",
-        "commands:cli": "@php bin/devkit-composer-commands list-commands"
+        "commands:list": "@php bin/devkit-composer-ui list",
+        "commands:run": "@php bin/devkit-composer-ui run",
+        "commands:favourite": "@php bin/devkit-composer-ui favourite",
+        "commands:add": "@php bin/devkit-composer-ui add",
+        "commands:edit": "@php bin/devkit-composer-ui edit",
+        "commands:remove": "@php bin/devkit-composer-ui remove",
+        "commands:manage": "@php bin/devkit-composer-ui manage",
+        "commands:guide": "@php bin/devkit-composer-ui guide",
+        "commands:help": "@php bin/devkit-composer-ui help",
+        "commands:cli": "@php bin/devkit-composer-ui list-commands"
     },
     "config": {
         "allow-plugins": {

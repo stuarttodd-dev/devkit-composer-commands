@@ -9,7 +9,7 @@ use InvalidArgumentException;
 /**
  * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
-final class AutoloadEditor
+final readonly class AutoloadEditor
 {
     public const string SECTION_AUTOLOAD = 'autoload';
 
@@ -17,6 +17,11 @@ final class AutoloadEditor
 
     /** @var list<string> */
     private const array SUPPORTED_TYPES = ['psr-4', 'psr-0', 'classmap', 'files', 'exclude-from-classmap'];
+
+    public function __construct(
+        private AutoloadValidator $validator = new AutoloadValidator(),
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $composerData
@@ -63,10 +68,16 @@ final class AutoloadEditor
         string $namespace,
         string $path,
         string $section = self::SECTION_AUTOLOAD,
+        ?string $projectRoot = null,
     ): array {
         $this->assertSection($section);
         $namespace = $this->normaliseNamespace($namespace);
         $path = trim($path);
+
+        $this->assertValid(
+            new AutoloadEntry($section, 'psr-4', $namespace, $path),
+            $projectRoot,
+        );
 
         if (! isset($composerData[$section]) || ! is_array($composerData[$section])) {
             $composerData[$section] = [];
@@ -91,6 +102,7 @@ final class AutoloadEditor
         string $type,
         string $path,
         string $section = self::SECTION_AUTOLOAD,
+        ?string $projectRoot = null,
     ): array {
         $this->assertSection($section);
 
@@ -102,6 +114,11 @@ final class AutoloadEditor
         if ($path === '') {
             throw new InvalidArgumentException('Path cannot be empty.');
         }
+
+        $this->assertValid(
+            new AutoloadEntry($section, $type, '', $path),
+            $projectRoot,
+        );
 
         if (! isset($composerData[$section]) || ! is_array($composerData[$section])) {
             $composerData[$section] = [];
@@ -123,13 +140,21 @@ final class AutoloadEditor
      *
      * @return array<string, mixed>
      */
-    public function updateEntry(array $composerData, AutoloadEntry $entry, string $newValue): array
-    {
+    public function updateEntry(
+        array $composerData,
+        AutoloadEntry $entry,
+        string $newValue,
+        ?string $projectRoot = null,
+    ): array {
+        $newValue = trim($newValue);
+        $candidate = new AutoloadEntry($entry->section, $entry->type, $entry->key, $newValue);
+        $this->assertValid($candidate, $projectRoot);
+
         if ($entry->type === 'psr-4' || $entry->type === 'psr-0') {
-            return $this->updateMapEntry($composerData, $entry, trim($newValue));
+            return $this->updateMapEntry($composerData, $entry, $newValue);
         }
 
-        return $this->updateListEntry($composerData, $entry, trim($newValue));
+        return $this->updateListEntry($composerData, $entry, $newValue);
     }
 
     /**
@@ -283,6 +308,14 @@ final class AutoloadEditor
     {
         if ($section !== self::SECTION_AUTOLOAD && $section !== self::SECTION_AUTOLOAD_DEV) {
             throw new InvalidArgumentException(sprintf('Unknown autoload section "%s".', $section));
+        }
+    }
+
+    private function assertValid(AutoloadEntry $entry, ?string $projectRoot): void
+    {
+        $result = $this->validator->validate($entry, $projectRoot);
+        if (! $result->valid) {
+            throw new InvalidArgumentException($result->message);
         }
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Command;
 
+use Devkit\ComposerCommands\ListFilterValidator;
 use Devkit\ComposerCommands\ScriptDefinition;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -41,7 +42,11 @@ final class ListScriptsCommand extends ProjectAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $store = $this->store($input);
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
+
         $catalog = $this->catalog();
         $data = $store->read();
         $scripts = $catalog->fromComposerData($data);
@@ -51,6 +56,13 @@ final class ListScriptsCommand extends ProjectAwareCommand
         $filter = $input->getOption('filter');
         $useRegex = (bool) $input->getOption('regex');
         if (is_string($filter) && $filter !== '') {
+            $filterValidation = (new ListFilterValidator())->validateFilter($filter, $useRegex);
+            if (! $filterValidation->valid) {
+                $io->error($filterValidation->message);
+
+                return Command::FAILURE;
+            }
+
             $scripts = array_values(array_filter(
                 $scripts,
                 function (ScriptDefinition $s) use ($filter, $useRegex): bool {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Command;
 
-use Devkit\ComposerCommands\ScriptCatalog;
 use Devkit\ComposerCommands\ScriptDefinition;
+use Devkit\ComposerCommands\ScriptValidator;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -36,7 +36,10 @@ final class AddScriptCommand extends ProjectAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $store = $this->store($input);
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
 
         $name = $input->getOption('name');
         if (! is_string($name) || $name === '') {
@@ -48,8 +51,10 @@ final class AddScriptCommand extends ProjectAwareCommand
             $name = is_string($asked) ? $asked : '';
         }
 
-        if ($name === '' || ! ScriptCatalog::isValidScriptName($name)) {
-            $io->error('Provide a valid script name (letters, digits, ._:- only).');
+        $scriptValidator = new ScriptValidator();
+        $nameValidation = $scriptValidator->validateName($name);
+        if (! $nameValidation->valid) {
+            $io->error($nameValidation->message);
 
             return Command::FAILURE;
         }
@@ -75,6 +80,13 @@ final class AddScriptCommand extends ProjectAwareCommand
 
         if ($lines === []) {
             $io->error('At least one command line is required.');
+
+            return Command::FAILURE;
+        }
+
+        $linesValidation = $scriptValidator->validateLines($lines);
+        if (! $linesValidation->valid) {
+            $io->error($linesValidation->message);
 
             return Command::FAILURE;
         }

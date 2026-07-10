@@ -71,4 +71,18 @@ final class ScriptCatalog
 
         return (bool) preg_match('/^[a-zA-Z0-9_.:-]+$/', $name);
     }
+
+    /**
+     * @param list<ScriptDefinition> $scripts
+     */
+    public static function findByName(array $scripts, string $name): ?ScriptDefinition
+    {
+        foreach ($scripts as $script) {
+            if ($script->name === $name) {
+                return $script;
+            }
+        }
+
+        return null;
+    }
 }

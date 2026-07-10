@@ -25,8 +25,16 @@ final readonly class ComposerCli
      */
     public function run(array $args, ?callable $output = null, bool $useTty = false): int
     {
+        $this->repairComposerJsonSchema();
+
         $resolver = $this->resolver ?? new ComposerExecutableResolver($this->projectRoot);
-        $process = new Process($resolver->commandLine($args), $this->projectRoot, null, null, null);
+        $process = new Process(
+            $resolver->commandLine($args),
+            $this->projectRoot,
+            ComposerProcessEnvironment::create(),
+            null,
+            null,
+        );
 
         if ($useTty && Process::isTtySupported() && defined('STDOUT') && is_resource(STDOUT)) {
             try {
@@ -54,7 +62,7 @@ final readonly class ComposerCli
     public function require(string $package, string $constraint, bool $dev = false): int
     {
         $spec = $constraint !== '' ? $package . ':' . $constraint : $package;
-        $args = ['require', $spec, '--no-interaction', '--update-with-all-dependencies'];
+        $args = ['require', $spec, '--no-interaction'];
         if ($dev) {
             array_splice($args, 1, 0, ['--dev']);
         }
@@ -70,5 +78,39 @@ final readonly class ComposerCli
         }
 
         return $this->run($args);
+    }
+
+    public function update(): int
+    {
+        return $this->run(['update', '--no-interaction']);
+    }
+
+    /**
+     * @return array{exitCode: int, output: string}
+     */
+    public function validate(): array
+    {
+        $output = '';
+        $exitCode = $this->run(
+            ['validate', '--no-check-publish', '--no-check-lock', '--no-interaction'],
+            static function (string $type, string $buffer) use (&$output): void {
+                $output .= $buffer;
+            },
+        );
+
+        return [
+            'exitCode' => $exitCode,
+            'output' => trim($output),
+        ];
+    }
+
+    private function repairComposerJsonSchema(): void
+    {
+        $path = $this->projectRoot . '/composer.json';
+        if (! is_readable($path)) {
+            return;
+        }
+
+        (new ComposerJsonStore($path))->repairSchema();
     }
 }

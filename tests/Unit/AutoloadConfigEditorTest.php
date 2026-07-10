@@ -19,7 +19,13 @@ test('autoload editor lists and mutates psr-4 and classmap', function (): void {
 
     $data = $editor->addPsr4($data, 'Tests\\', 'tests/');
     expect($data['autoload']['psr-4']['Tests\\'])->toBe('tests/');
-    $appEntry = array_find($editor->entries($data), fn($entry): bool => $entry->type === 'psr-4' && $entry->key === 'App\\');
+    $appEntry = null;
+    foreach ($editor->entries($data) as $entry) {
+        if ($entry->type === 'psr-4' && $entry->key === 'App\\') {
+            $appEntry = $entry;
+            break;
+        }
+    }
 
     expect($appEntry)->not->toBeNull()
         ->and($appEntry->section)->toBe(AutoloadEditor::SECTION_AUTOLOAD);
@@ -64,4 +70,11 @@ test('config editor lists parses and mutates values', function (): void {
 
     $data = $editor->remove($data, 'sort-packages');
     expect($data['config'])->not->toHaveKey('sort-packages');
+});
+
+test('config editor rejects invalid keys on set', function (): void {
+    $editor = new ConfigEditor();
+
+    expect(fn (): array => $editor->set([], 'bad key', true))
+        ->toThrow(InvalidArgumentException::class);
 });

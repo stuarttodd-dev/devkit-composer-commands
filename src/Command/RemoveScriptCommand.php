@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Command;
 
+use Devkit\ComposerCommands\ChoiceMenu;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -32,7 +33,11 @@ final class RemoveScriptCommand extends ProjectAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $store = $this->store($input);
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
+
         $catalog = $this->catalog();
         $data = $store->read();
         $scriptsList = $catalog->fromComposerData($data);
@@ -52,9 +57,9 @@ final class RemoveScriptCommand extends ProjectAwareCommand
                 return Command::FAILURE;
             }
 
-            $question = new ChoiceQuestion('Which script do you want to remove?', $names);
+            $question = new ChoiceQuestion('Which script do you want to remove?', ChoiceMenu::indexed($names));
             $picked = $io->askQuestion($question);
-            $name = is_string($picked) ? $picked : '';
+            $name = ChoiceMenu::resolveAnswer($picked, $names) ?? (is_string($picked) ? $picked : '');
         }
 
         if ($name === '' || ! in_array($name, $names, true)) {

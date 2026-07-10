@@ -1,4 +1,4 @@
-FROM php:8.4-cli
+FROM php:8.3-cli
 
 WORKDIR /src
 
@@ -16,4 +16,4 @@ RUN composer install --no-interaction --prefer-dist --no-progress
 COPY . .
 RUN composer dump-autoload --optimize
 
-CMD ["php", "bin/devkit-composer-commands", "list"]
+CMD ["php", "bin/devkit-composer-ui", "list"]

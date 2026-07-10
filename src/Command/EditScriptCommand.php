@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Command;
 
+use Devkit\ComposerCommands\ChoiceMenu;
 use Devkit\ComposerCommands\ScriptCatalog;
 use Devkit\ComposerCommands\ScriptDefinition;
+use Devkit\ComposerCommands\ScriptValidator;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -38,7 +40,11 @@ final class EditScriptCommand extends ProjectAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $store = $this->store($input);
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
+
         $catalog = $this->catalog();
         $data = $store->read();
         $scriptsList = $catalog->fromComposerData($data);
@@ -58,9 +64,9 @@ final class EditScriptCommand extends ProjectAwareCommand
                 return Command::FAILURE;
             }
 
-            $question = new ChoiceQuestion('Which script do you want to edit?', $names);
+            $question = new ChoiceQuestion('Which script do you want to edit?', ChoiceMenu::indexed($names));
             $picked = $io->askQuestion($question);
-            $name = is_string($picked) ? $picked : '';
+            $name = ChoiceMenu::resolveAnswer($picked, $names) ?? (is_string($picked) ? $picked : '');
         }
 
         if ($name === '' || ! in_array($name, $names, true)) {
@@ -77,9 +83,9 @@ final class EditScriptCommand extends ProjectAwareCommand
         $lines = array_values(array_filter($lines, static fn ($l): bool => is_string($l) && $l !== ''));
 
         if ($lines === [] && $input->isInteractive()) {
-            $current = array_find($scriptsList, fn($s): bool => $s->name === $name);
+            $current = ScriptCatalog::findByName($scriptsList, $name);
             $io->writeln(sprintf('Current definition for <info>%s</info>:', $name));
-            $io->block($current !== null ? $current->formatForDisplay() : '');
+            $io->block($current?->formatForDisplay() ?? '');
             $io->writeln('Enter new command lines. Empty line to finish.');
             while (true) {
                 $line = $io->ask('Line');
@@ -93,6 +99,13 @@ final class EditScriptCommand extends ProjectAwareCommand
 
         if ($lines === []) {
             $io->error('Provide new lines with --line=... or enter them interactively.');
+
+            return Command::FAILURE;
+        }
+
+        $linesValidation = (new ScriptValidator())->validateLines($lines);
+        if (! $linesValidation->valid) {
+            $io->error($linesValidation->message);
 
             return Command::FAILURE;
         }

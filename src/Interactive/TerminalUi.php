@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Interactive;
 
+use Devkit\ComposerCommands\ChoiceMenu;
+use Devkit\ComposerCommands\ValidationResult;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
@@ -113,19 +115,79 @@ final class TerminalUi
         $this->io->newLine();
     }
 
+    public function formatValidationStatus(ValidationResult $result): string
+    {
+        if ($result->valid) {
+            return $this->output->isDecorated() ? '<fg=green>valid</>' : 'valid';
+        }
+
+        $message = $result->message;
+        if (strlen($message) > 56) {
+            $message = substr($message, 0, 53) . '...';
+        }
+
+        return $this->output->isDecorated()
+            ? sprintf('<fg=red>invalid</> %s', $message)
+            : sprintf('invalid: %s', $message);
+    }
+
     /**
      * @param list<string> $choices
+     * @param list<string>|null $displayChoices
      */
-    public function choice(string $question, array $choices, ?string $default = null): string
-    {
-        $this->renderChoiceList($choices);
+    public function choice(
+        string $question,
+        array $choices,
+        ?string $default = null,
+        ?array $displayChoices = null,
+        bool $renderList = true,
+    ): ?string {
+        $labels = $displayChoices ?? $choices;
 
-        $q = new ChoiceQuestion($question, $choices, $default);
+        if ($renderList) {
+            $this->renderChoiceList($labels);
+        }
+
+        $q = new ChoiceQuestion($question, ChoiceMenu::indexed($labels), $default);
         $q->setErrorMessage('"%s" is not a valid choice.');
 
         $answer = $this->io->askQuestion($q);
 
-        return is_string($answer) ? $answer : $choices[0];
+        return ChoiceMenu::resolveAnswer($answer, $choices);
+    }
+
+    public function formatHyperlink(string $url, string $label, ?string $prefix = null): string
+    {
+        if (! $this->output->isDecorated()) {
+            if ($prefix !== null && $prefix !== '') {
+                return sprintf('%s %s (%s)', $prefix, $label, $url);
+            }
+
+            return $label !== $url ? sprintf('%s (%s)', $label, $url) : $url;
+        }
+
+        $link = sprintf('<href=%s>%s</>', $url, $label);
+
+        return $prefix !== null && $prefix !== ''
+            ? $prefix . ' ' . $link
+            : $link;
+    }
+
+    /**
+     * Packagist URL for table cells (linked when the terminal supports hyperlinks).
+     */
+    public function formatPackagistViewLink(string $url): string
+    {
+        if (! $this->output->isDecorated()) {
+            return $url;
+        }
+
+        return sprintf('<href=%s>%s</>', $url, $url);
+    }
+
+    public static function osc8Hyperlink(string $url, string $label): string
+    {
+        return sprintf("\033]8;;%s\033\\%s\033]8;;\033\\", $url, $label);
     }
 
     public function confirm(string $question, bool $default = false): bool
@@ -148,12 +210,6 @@ final class TerminalUi
         $this->io->block($body);
 
         return $this->confirm('Apply this change?');
-    }
-
-    public function pause(string $message = 'Press Enter to continue…'): void
-    {
-        $this->io->newLine();
-        $this->ask($message, '');
     }
 
     public function terminalWidth(): int

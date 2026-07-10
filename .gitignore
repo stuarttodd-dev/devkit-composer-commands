@@ -2,5 +2,6 @@
 /.phpunit.cache/
 composer.phar
 composer.json.bak
+.devkit-composer-ui/
 .DS_Store
 .idea/

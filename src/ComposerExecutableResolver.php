@@ -21,20 +21,39 @@ final readonly class ComposerExecutableResolver
      */
     public function commandLine(array $args): array
     {
+        $composerBin = getenv('COMPOSER_BIN');
+        if (is_string($composerBin) && $composerBin !== '' && is_file($composerBin)) {
+            return $this->prependExecutable($composerBin, $args);
+        }
+
+        $finder = new ExecutableFinder();
+        $global = $finder->find('composer');
+        if ($global !== null) {
+            return $this->prependExecutable($global, $args);
+        }
+
         $local = $this->projectRoot . '/vendor/bin/composer';
         if (is_file($local)) {
             return array_merge([PHP_BINARY, $local], $args);
         }
 
-        $finder = new ExecutableFinder();
-        $composer = $finder->find('composer', null, ['./vendor/bin']);
-        if ($composer === null) {
-            throw new RuntimeException(
-                'Could not find composer executable. Install Composer globally '
-                . 'or ensure vendor/bin/composer exists in the project.'
-            );
+        throw new RuntimeException(
+            'Could not find composer executable. Install Composer globally '
+            . 'or ensure vendor/bin/composer exists in the project.'
+        );
+    }
+
+    /**
+     * @param list<string> $args
+     *
+     * @return list<string>
+     */
+    private function prependExecutable(string $executable, array $args): array
+    {
+        if (str_ends_with($executable, '.phar')) {
+            return array_merge([PHP_BINARY, $executable], $args);
         }
 
-        return array_merge([$composer], $args);
+        return array_merge([$executable], $args);
     }
 }

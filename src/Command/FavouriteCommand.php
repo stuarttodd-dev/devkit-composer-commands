@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Command;
 
+use Devkit\ComposerCommands\FavouriteValidator;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -13,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'favourite',
-    description: 'Add, remove, or list favourite scripts (stored in extra.devkit-composer-commands.favourites)'
+    description: 'Add, remove, or list favourite scripts (stored in extra.devkit-composer-ui.favourites)'
 )]
 final class FavouriteCommand extends ProjectAwareCommand
 {
@@ -31,7 +32,18 @@ final class FavouriteCommand extends ProjectAwareCommand
         $io = new SymfonyStyle($input, $output);
         $rawAction = $input->getArgument('action');
         $action = strtolower(is_string($rawAction) ? $rawAction : '');
-        $store = $this->store($input);
+        $actionValidation = (new FavouriteValidator())->validateAction($action);
+        if (! $actionValidation->valid) {
+            $io->error($actionValidation->message);
+
+            return Command::FAILURE;
+        }
+
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
+
         $fav = $this->favourites($store);
         $catalog = $this->catalog();
         $scriptNames = array_map(
@@ -56,6 +68,13 @@ final class FavouriteCommand extends ProjectAwareCommand
         $name = $input->getArgument('name');
         if (! is_string($name) || $name === '') {
             $io->error('Script name is required for add/remove.');
+
+            return Command::FAILURE;
+        }
+
+        $nameValidation = (new FavouriteValidator())->validateScriptName($name);
+        if (! $nameValidation->valid) {
+            $io->error($nameValidation->message);
 
             return Command::FAILURE;
         }

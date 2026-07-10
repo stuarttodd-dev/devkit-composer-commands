@@ -15,7 +15,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Tui\Tui;
 
 #[AsCommand(
     name: 'manage',
@@ -40,12 +39,16 @@ final class ManageCommand extends ProjectAwareCommand
             return Command::FAILURE;
         }
 
-        $store = $this->store($input);
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
+
         $root = $this->resolveProjectRoot($input);
         $ui = new TerminalUi($io, $output);
 
         $tuiSelector = null;
-        if (class_exists(Tui::class) && TerminalDetector::isInteractiveStdin()) {
+        if (class_exists(\Symfony\Component\Tui\Tui::class) && TerminalDetector::isInteractiveStdin()) {
             $tuiSelector = new TuiSelector();
         }
 

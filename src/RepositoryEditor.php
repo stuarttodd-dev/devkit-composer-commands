@@ -6,10 +6,12 @@ namespace Devkit\ComposerCommands;
 
 use InvalidArgumentException;
 
-final class RepositoryEditor
+final readonly class RepositoryEditor
 {
-    /** @var list<string> */
-    private const array SUPPORTED_TYPES = ['path', 'vcs', 'composer'];
+    public function __construct(
+        private RepositoryValidator $validator = new RepositoryValidator(),
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $composerData
@@ -49,24 +51,37 @@ final class RepositoryEditor
         return $out;
     }
 
+    public function validate(string $type, string $url, ?string $projectRoot = null): ValidationResult
+    {
+        return $this->validator->validate($type, $url, $projectRoot);
+    }
+
+    public function promptLabel(string $type): string
+    {
+        return match (strtolower(trim($type))) {
+            'path' => 'Repository path or search term (e.g. ../my-package or devkit)',
+            default => 'Repository URL',
+        };
+    }
+
+    public function requiresUrl(string $type): bool
+    {
+        return $this->validator->requiresUrl($type);
+    }
+
     /**
      * @param array<string, mixed> $composerData
      *
      * @return array<string, mixed>
      */
-    public function add(array $composerData, string $type, string $url): array
+    public function add(array $composerData, string $type, string $url, ?string $projectRoot = null): array
     {
         $type = strtolower(trim($type));
-        if (! in_array($type, self::SUPPORTED_TYPES, true)) {
-            throw new InvalidArgumentException(sprintf(
-                'Unsupported repository type "%s". Use path, vcs, or composer.',
-                $type
-            ));
-        }
-
         $url = trim($url);
-        if ($url === '') {
-            throw new InvalidArgumentException('Repository URL cannot be empty.');
+
+        $validation = $this->validator->validate($type, $url, $projectRoot);
+        if (! $validation->valid) {
+            throw new InvalidArgumentException($validation->message);
         }
 
         if (! isset($composerData['repositories']) || ! is_array($composerData['repositories'])) {

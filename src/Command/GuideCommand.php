@@ -20,41 +20,41 @@ final class GuideCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $io->title('devkit-composer-commands');
+        $io->title('devkit-composer-ui');
         $io->section('Install in a project');
         $io->writeln([
-            '  composer require devkit/composer-commands',
+            '  composer require devkit/composer-ui',
             '',
         ]);
         $io->section('Interactive manager');
         $io->writeln([
-            '  php bin/devkit-composer-commands          # TTY: Symfony TUI manage UI',
+            '  php bin/devkit-composer-ui          # TTY: Symfony TUI manage UI',
             '  composer commands:manage',
             '',
-            '  Full-screen filterable lists and prompts (symfony/tui) in a TTY.',
+            '  Full-screen filterable lists and prompts (symfony/tui on PHP 8.4+) in a TTY.',
             '  Scripts, dependencies, autoload, autoload-dev, config, repositories — preview + confirm.',
             '',
         ]);
         $io->section('Add script aliases to composer.json');
         $io->writeln(<<<'TXT'
   "scripts": {
-    "commands:manage": "vendor/bin/devkit-composer-commands manage",
-    "commands:list": "vendor/bin/devkit-composer-commands list",
-    "commands:run": "vendor/bin/devkit-composer-commands run",
-    "commands:favourite": "vendor/bin/devkit-composer-commands favourite",
-    "commands:add": "vendor/bin/devkit-composer-commands add",
-    "commands:edit": "vendor/bin/devkit-composer-commands edit",
-    "commands:remove": "vendor/bin/devkit-composer-commands remove",
-    "commands:guide": "vendor/bin/devkit-composer-commands guide",
-    "commands:help": "vendor/bin/devkit-composer-commands help",
-    "commands:cli": "vendor/bin/devkit-composer-commands list-commands"
+    "commands:manage": "vendor/bin/devkit-composer-ui manage",
+    "commands:list": "vendor/bin/devkit-composer-ui list",
+    "commands:run": "vendor/bin/devkit-composer-ui run",
+    "commands:favourite": "vendor/bin/devkit-composer-ui favourite",
+    "commands:add": "vendor/bin/devkit-composer-ui add",
+    "commands:edit": "vendor/bin/devkit-composer-ui edit",
+    "commands:remove": "vendor/bin/devkit-composer-ui remove",
+    "commands:guide": "vendor/bin/devkit-composer-ui guide",
+    "commands:help": "vendor/bin/devkit-composer-ui help",
+    "commands:cli": "vendor/bin/devkit-composer-ui list-commands"
   }
 TXT);
         $io->section('Examples');
         $io->listing([
             'composer commands:manage (interactive composer.json UI)',
             'composer commands:list (Composer scripts in the project; same as the default command)',
-            'vendor/bin/devkit-composer-commands list-commands (this app’s CLI subcommands: run, add, …)',
+            'vendor/bin/devkit-composer-ui list-commands (this app’s CLI subcommands: run, add, …)',
             'composer commands:list --filter=test',
             'composer commands:run',
             'composer commands:run tests',
@@ -62,11 +62,14 @@ TXT);
             'composer commands:favourite list',
         ]);
         $io->section('Favourites');
-        $io->writeln('Favourites are stored under extra.devkit-composer-commands.favourites in composer.json.');
-        $io->writeln('A backup is written to composer.json.bak before mutating that file.');
+        $io->writeln('Favourites are stored under extra.devkit-composer-ui.favourites in composer.json.');
+        $io->writeln(
+            'Timestamped backups live in .devkit-composer-ui/backups/; '
+            . 'composer.json.bak is written before each edit.',
+        );
         $io->newLine();
         $io->comment(
-            'For command-specific options: vendor/bin/devkit-composer-commands help <command> (e.g. help run).'
+            'For command-specific options: vendor/bin/devkit-composer-ui help <command> (e.g. help run).'
         );
 
         return Command::SUCCESS;

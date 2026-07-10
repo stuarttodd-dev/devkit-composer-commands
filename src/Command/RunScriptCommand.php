@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Devkit\ComposerCommands\Command;
 
+use Devkit\ComposerCommands\ChoiceMenu;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -36,7 +37,11 @@ final class RunScriptCommand extends ProjectAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $store = $this->store($input);
+        $store = $this->bootStore($input, $io);
+        if (!$store instanceof \Devkit\ComposerCommands\ComposerJsonStore) {
+            return Command::FAILURE;
+        }
+
         $catalog = $this->catalog();
         $data = $store->read();
         $scripts = $catalog->fromComposerData($data);
@@ -64,10 +69,10 @@ final class RunScriptCommand extends ProjectAwareCommand
                 return Command::FAILURE;
             }
 
-            $question = new ChoiceQuestion('Which script do you want to run?', $choices);
+            $question = new ChoiceQuestion('Which script do you want to run?', ChoiceMenu::indexed($choices));
             $question->setNormalizer(static fn ($v): mixed => is_string($v) ? trim($v) : $v);
             $picked = $io->askQuestion($question);
-            $name = is_string($picked) ? $picked : '';
+            $name = ChoiceMenu::resolveAnswer($picked, $choices) ?? (is_string($picked) ? $picked : '');
         }
 
         if ($name === '' || ! isset($nameIndex[$name])) {

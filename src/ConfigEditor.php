@@ -45,9 +45,16 @@ final class ConfigEditor
      */
     public function set(array $composerData, string $key, mixed $value): array
     {
+        $validator = new ConfigValidator();
+        $keyResult = $validator->validateKey($key);
+        if (! $keyResult->valid) {
+            throw new InvalidArgumentException($keyResult->message);
+        }
+
         $key = trim($key);
-        if ($key === '' || in_array(preg_match('/^[a-zA-Z0-9_.-]+$/', $key), [0, false], true)) {
-            throw new InvalidArgumentException('Invalid config key.');
+        $entryResult = $validator->validate(new ConfigEntry($key, $value));
+        if (! $entryResult->valid) {
+            throw new InvalidArgumentException($entryResult->message);
         }
 
         if (! isset($composerData['config']) || ! is_array($composerData['config'])) {
@@ -130,5 +137,10 @@ final class ConfigEditor
         }
 
         return json_encode($value, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    }
+
+    public function parseForKey(string $key, string $raw): ConfigParseResult
+    {
+        return (new ConfigValueNormalizer($this))->parseForKey($key, $raw);
     }
 }
