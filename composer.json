@@ -1,9 +1,9 @@
 {
     "name": "devkit/composer-ui",
     "description": "Structured Composer script discovery, favourites, and execution from the CLI",
-    "homepage": "https://github.com/stuarttodd-dev/devkit-composer-ui",
+    "homepage": "https://github.com/stuarttodd-dev/devkit-composer-manager",
     "support": {
-        "source": "https://github.com/stuarttodd-dev/devkit-composer-ui"
+        "source": "https://github.com/stuarttodd-dev/devkit-composer-manager"
     },
     "keywords": [
         "composer",
