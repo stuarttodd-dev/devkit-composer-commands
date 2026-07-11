@@ -1,15 +1,19 @@
-FROM php:8.3-fpm
+FROM php:8.3-cli
 
 WORKDIR /src
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     git \
-    curl
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
-COPY . .
-RUN composer install --working-dir=/src
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --prefer-dist --no-progress
 
-CMD ["php", "-a"]
+COPY . .
+RUN composer dump-autoload --optimize
+
+CMD ["php", "bin/devkit-composer-manager", "list"]

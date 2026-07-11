@@ -3,7 +3,11 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        container_name: php-composer-package
+            pull: true
+        image: devkit-composer-manager:php8.3
+        container_name: devkit-composer-manager
         volumes:
             - .:/src
+        working_dir: /src
         tty: true
+        stdin_open: true

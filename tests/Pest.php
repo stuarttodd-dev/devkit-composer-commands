@@ -1,43 +1,94 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
 |--------------------------------------------------------------------------
-|
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind a different classes or traits.
-|
 */
 
 // pest()->extend(Tests\TestCase::class)->in('Feature');
 
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
-*/
+expect()->extend('toBeOne', fn () => $this->toBe(1));
 
-expect()->extend('toBeOne', fn() => $this->toBe(1));
-
-/*
-|--------------------------------------------------------------------------
-| Functions
-|--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
-*/
-
-function something(): void
+function devkitTempProject(array $composerData): string
 {
-    // ..
+    $base = sys_get_temp_dir() . '/devkit-cli-' . uniqid('', true);
+    mkdir($base);
+    file_put_contents(
+        $base . '/composer.json',
+        json_encode($composerData, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)
+    );
+
+    return $base;
+}
+
+function devkitTempProjectWithInstalledPackages(array $composerData, array $packages = []): string
+{
+    $dir = devkitTempProject($composerData);
+    $vendorDir = $dir . '/vendor/composer';
+    mkdir($vendorDir, 0777, true);
+    file_put_contents(
+        $vendorDir . '/installed.json',
+        json_encode(['packages' => $packages], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT),
+    );
+
+    return $dir;
+}
+
+/**
+ * @return array{0: string, 1: CommandTester}
+ */
+function devkitManageTesterWithInstalledPackages(array $composerData, array $packages = []): array
+{
+    $dir = devkitTempProjectWithInstalledPackages($composerData, $packages);
+
+    return [
+        $dir,
+        new Symfony\Component\Console\Tester\CommandTester(
+            (new Devkit\ComposerCommands\DevkitApplication())->find('manage')
+        ),
+    ];
+}
+
+/**
+ * @return array{0: string, 1: CommandTester}
+ */
+function devkitManageTester(array $composerData): array
+{
+    $dir = devkitTempProject($composerData);
+
+    return [
+        $dir,
+        new Symfony\Component\Console\Tester\CommandTester(
+            (new Devkit\ComposerCommands\DevkitApplication())->find('manage')
+        ),
+    ];
+}
+
+/**
+ * Fake composer executable that logs argv (after the binary) to DEVKIT_COMPOSER_LOG.
+ *
+ * @return array{script: string, log: string}
+ */
+function devkitFakeComposerBin(): array
+{
+    $log = sys_get_temp_dir() . '/devkit-composer-log-' . uniqid('', true) . '.log';
+    $script = sys_get_temp_dir() . '/devkit-fake-composer-' . uniqid('', true) . '.phar';
+    file_put_contents($script, sprintf(<<<'PHP_WRAP'
+    #!/usr/bin/env php
+    <?php
+    
+    declare(strict_types=1);
+    
+    $log = %s;
+    file_put_contents($log, json_encode(array_slice($argv, 1)) . PHP_EOL, FILE_APPEND);
+    
+    exit(0);
+    PHP_WRAP
+        , var_export($log, true)));
+    chmod($script, 0755);
+
+    return ['script' => $script, 'log' => $log];
 }

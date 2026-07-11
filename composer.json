@@ -1,11 +1,26 @@
 {
-    "name": "halfshellstudios/package-sample",
+    "name": "devkit/composer-manager",
+    "description": "Structured Composer script discovery, favourites, and execution from the CLI",
+    "homepage": "https://github.com/stuarttodd-dev/devkit-composer-manager",
+    "support": {
+        "source": "https://github.com/stuarttodd-dev/devkit-composer-manager"
+    },
+    "keywords": [
+        "composer",
+        "cli",
+        "scripts",
+        "workflow",
+        "symfony-console"
+    ],
     "type": "library",
     "version": "1.0.0",
     "license": "MIT",
+    "bin": [
+        "bin/devkit-composer-manager"
+    ],
     "autoload": {
         "psr-4": {
-            "HalfShellStudios\\PackageSample\\": "src/"
+            "Devkit\\ComposerCommands\\": "src/"
         }
     },
     "authors": [
@@ -16,21 +31,27 @@
     "minimum-stability": "stable",
     "require": {
         "php": "^8.3",
-        "larapack/dd": "^1.1"
+        "composer/composer": "^2.8",
+        "symfony/console": "^7.0 || ^8.0",
+        "symfony/process": "^7.0 || ^8.0"
+    },
+    "suggest": {
+        "symfony/tui": "Full-screen interactive UI for manage on PHP 8.4+ (^8.1)"
     },
     "require-dev": {
-        "squizlabs/php_codesniffer": "^3.10",
+        "pestphp/pest": "^3.0",
+        "pestphp/pest-plugin-drift": "^3.0",
         "phpmd/phpmd": "^2.15",
-        "phpstan/phpstan": "^1.12",
-        "rector/rector": "^1.2",
-        "pestphp/pest-plugin-drift": "^3.0"
+        "phpstan/phpstan": "^2.0",
+        "rector/rector": "^2.0",
+        "squizlabs/php_codesniffer": "^3.10"
     },
     "scripts": {
         "tests": "./vendor/bin/pest",
-        "phpcs": "./vendor/bin/phpcs --standard=PSR12 --report=summary src/",
-        "phpcbf": "./vendor/bin/phpcbf --standard=PSR12 src/",
-        "phpmd": "./vendor/bin/phpmd src/ text cleancode,codesize,controversial,design,naming,unusedcode",
-        "phpstan": "./vendor/bin/phpstan analyse src/ --level max",
+        "phpcs": "./vendor/bin/phpcs --standard=PSR12 --report=summary src/ bin/",
+        "phpcbf": "./vendor/bin/phpcbf --standard=PSR12 src/ bin/",
+        "phpmd": "./vendor/bin/phpmd src/ text phpmd.xml",
+        "phpstan": "php -d memory_limit=512M ./vendor/bin/phpstan analyse -c phpstan.neon.dist",
         "rector:dry-run": "./vendor/bin/rector process --dry-run",
         "rector": "./vendor/bin/rector process",
         "standards:check": [
@@ -42,7 +63,17 @@
         "standards:fix": [
             "@phpcbf",
             "@rector"
-        ]
+        ],
+        "commands:list": "@php bin/devkit-composer-manager list",
+        "commands:run": "@php bin/devkit-composer-manager run",
+        "commands:favourite": "@php bin/devkit-composer-manager favourite",
+        "commands:add": "@php bin/devkit-composer-manager add",
+        "commands:edit": "@php bin/devkit-composer-manager edit",
+        "commands:remove": "@php bin/devkit-composer-manager remove",
+        "commands:manage": "@php bin/devkit-composer-manager manage",
+        "commands:guide": "@php bin/devkit-composer-manager guide",
+        "commands:help": "@php bin/devkit-composer-manager help",
+        "commands:cli": "@php bin/devkit-composer-manager list-commands"
     },
     "config": {
         "allow-plugins": {
