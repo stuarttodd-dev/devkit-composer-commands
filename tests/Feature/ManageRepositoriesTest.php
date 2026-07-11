@@ -99,7 +99,7 @@ test('manage add path repository validates path before preview', function (): vo
 test('manage add path repository can search filesystem for a directory', function (): void {
     $base = sys_get_temp_dir() . '/devkit-repo-manage-' . uniqid('', true);
     $dir = $base . '/app';
-    $sibling = $base . '/devkit-composer-ui';
+    $sibling = $base . '/devkit-composer-manager';
     mkdir($dir, 0777, true);
     mkdir($sibling, 0777, true);
     file_put_contents(
@@ -119,8 +119,8 @@ test('manage add path repository can search filesystem for a directory', functio
         '7', // Repositories
         '1', // Add repository
         '1', // path
-        'devkit-composer-ui', // search term
-        '1', // pick ../devkit-composer-ui
+        'devkit-composer-manager', // search term
+        '1', // pick ../devkit-composer-manager
         'y', // confirm preview
         '3', // Back
         '10', // Exit
@@ -128,15 +128,15 @@ test('manage add path repository can search filesystem for a directory', functio
     $tester->execute(['--dir' => $dir], ['interactive' => true]);
 
     expect($tester->getStatusCode())->toBe(0)
-        ->and($tester->getDisplay())->toContain('Searching for "devkit-composer-ui"')
-        ->and($tester->getDisplay())->toContain('../devkit-composer-ui')
+        ->and($tester->getDisplay())->toContain('Searching for "devkit-composer-manager"')
+        ->and($tester->getDisplay())->toContain('../devkit-composer-manager')
         ->and($tester->getDisplay())->toContain('Repository added.');
 
     $data = json_decode(file_get_contents($dir . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
     expect($data['repositories'])->toBe([
         [
             'type' => 'path',
-            'url' => '../devkit-composer-ui',
+            'url' => '../devkit-composer-manager',
         ],
     ]);
 });

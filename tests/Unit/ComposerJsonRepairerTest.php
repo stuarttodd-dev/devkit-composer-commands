@@ -100,19 +100,35 @@ test('repairer keeps valid repositories list', function (): void {
         ->and($result->data['repositories'])->toBe($repositories);
 });
 
-test('repairer normalizes devkit favourites extra section', function (): void {
+test('repairer migrates legacy devkit-composer-ui favourites extra section', function (): void {
     $repairer = new ComposerJsonRepairer();
 
     $result = $repairer->repair([
         'extra' => [
             'devkit-composer-ui' => [
+                'favourites' => ['tests'],
+            ],
+        ],
+    ]);
+
+    expect($result->changed)->toBeTrue()
+        ->and($result->data['extra']['devkit-composer-manager']['favourites'])->toBe(['tests'])
+        ->and($result->data['extra'])->not->toHaveKey('devkit-composer-ui');
+});
+
+test('repairer normalizes devkit favourites extra section', function (): void {
+    $repairer = new ComposerJsonRepairer();
+
+    $result = $repairer->repair([
+        'extra' => [
+            'devkit-composer-manager' => [
                 'favourites' => ['b' => 'build', 'a' => 'test'],
             ],
         ],
     ]);
 
     expect($result->changed)->toBeTrue()
-        ->and($result->data['extra']['devkit-composer-ui']['favourites'])->toBe(['build', 'test']);
+        ->and($result->data['extra']['devkit-composer-manager']['favourites'])->toBe(['build', 'test']);
 });
 
 test('repairer resets invalid devkit favourites extra section', function (): void {
@@ -120,14 +136,14 @@ test('repairer resets invalid devkit favourites extra section', function (): voi
 
     $result = $repairer->repair([
         'extra' => [
-            'devkit-composer-ui' => [
+            'devkit-composer-manager' => [
                 'favourites' => 'nope',
             ],
         ],
     ]);
 
     expect($result->changed)->toBeTrue()
-        ->and($result->data['extra']['devkit-composer-ui']['favourites'])->toBe([]);
+        ->and($result->data['extra']['devkit-composer-manager']['favourites'])->toBe([]);
 });
 
 test('load validates composer json on read and persists repairs', function (): void {

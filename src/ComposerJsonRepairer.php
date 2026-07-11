@@ -146,21 +146,43 @@ final class ComposerJsonRepairer
             return $data;
         }
 
-        if (isset($extra['devkit-composer-ui']) && is_array($extra['devkit-composer-ui'])) {
-            $uiExtra = $extra['devkit-composer-ui'];
-            if (isset($uiExtra['favourites']) && ! is_array($uiExtra['favourites'])) {
-                $uiExtra['favourites'] = [];
-                $adjustments[] = 'Reset extra.devkit-composer-ui.favourites to an empty list.';
-            } elseif (isset($uiExtra['favourites']) && ! array_is_list($uiExtra['favourites'])) {
-                $uiExtra['favourites'] = array_values($uiExtra['favourites']);
-                $adjustments[] = 'Normalized extra.devkit-composer-ui.favourites to a list.';
-            }
-
-            $extra['devkit-composer-ui'] = $uiExtra;
-            $data['extra'] = $extra;
-        }
+        $extra = $this->normalizeDevkitExtra($extra, $adjustments);
+        $data['extra'] = $extra;
 
         return $data;
+    }
+
+    /**
+     * @param array<string, mixed> $extra
+     * @param list<string>         $adjustments
+     *
+     * @return array<string, mixed>
+     */
+    private function normalizeDevkitExtra(array $extra, array &$adjustments): array
+    {
+        $key = 'devkit-composer-manager';
+        if (! isset($extra[$key]) && isset($extra['devkit-composer-ui']) && is_array($extra['devkit-composer-ui'])) {
+            $extra[$key] = $extra['devkit-composer-ui'];
+            unset($extra['devkit-composer-ui']);
+            $adjustments[] = 'Migrated extra.devkit-composer-ui to extra.devkit-composer-manager.';
+        }
+
+        if (! isset($extra[$key]) || ! is_array($extra[$key])) {
+            return $extra;
+        }
+
+        $block = $extra[$key];
+        if (isset($block['favourites']) && ! is_array($block['favourites'])) {
+            $block['favourites'] = [];
+            $adjustments[] = 'Reset extra.devkit-composer-manager.favourites to an empty list.';
+        } elseif (isset($block['favourites']) && ! array_is_list($block['favourites'])) {
+            $block['favourites'] = array_values($block['favourites']);
+            $adjustments[] = 'Normalized extra.devkit-composer-manager.favourites to a list.';
+        }
+
+        $extra[$key] = $block;
+
+        return $extra;
     }
 
     /**

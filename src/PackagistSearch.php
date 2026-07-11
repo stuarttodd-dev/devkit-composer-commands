@@ -269,7 +269,7 @@ final readonly class PackagistSearch
         $context = stream_context_create([
             'http' => [
                 'timeout' => 10,
-                'header' => "Accept: application/json\r\nUser-Agent: devkit-composer-ui\r\n",
+                'header' => "Accept: application/json\r\nUser-Agent: devkit-composer-manager\r\n",
             ],
         ]);
 

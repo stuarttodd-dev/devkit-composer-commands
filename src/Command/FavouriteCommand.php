@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'favourite',
-    description: 'Add, remove, or list favourite scripts (stored in extra.devkit-composer-ui.favourites)'
+    description: 'Add, remove, or list favourite scripts (stored in extra.devkit-composer-manager.favourites)'
 )]
 final class FavouriteCommand extends ProjectAwareCommand
 {

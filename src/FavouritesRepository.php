@@ -6,9 +6,13 @@ namespace Devkit\ComposerCommands;
 
 final readonly class FavouritesRepository
 {
-    public const string EXTRA_KEY = 'devkit-composer-ui';
+    public const string EXTRA_KEY = 'devkit-composer-manager';
 
-    private const string LEGACY_EXTRA_KEY = 'devkit-composer-commands';
+    /** @var list<string> */
+    private const array LEGACY_EXTRA_KEYS = [
+        'devkit-composer-ui',
+        'devkit-composer-commands',
+    ];
 
     public function __construct(
         private ComposerJsonStore $store,
@@ -26,7 +30,7 @@ final readonly class FavouritesRepository
             return [];
         }
 
-        $block = $extra[self::EXTRA_KEY] ?? $extra[self::LEGACY_EXTRA_KEY] ?? [];
+        $block = $extra[self::EXTRA_KEY] ?? $this->readLegacyBlock($extra);
         if (! is_array($block)) {
             return [];
         }
@@ -76,6 +80,22 @@ final readonly class FavouritesRepository
     }
 
     /**
+     * @param array<string, mixed> $extra
+     *
+     * @return array<string, mixed>
+     */
+    private function readLegacyBlock(array $extra): array
+    {
+        foreach (self::LEGACY_EXTRA_KEYS as $legacyKey) {
+            if (isset($extra[$legacyKey]) && is_array($extra[$legacyKey])) {
+                return $extra[$legacyKey];
+            }
+        }
+
+        return [];
+    }
+
+    /**
      * @param list<string> $names
      */
     private function persist(array $names): void
@@ -89,8 +109,8 @@ final readonly class FavouritesRepository
             $data['extra'][self::EXTRA_KEY] = [];
         }
 
-        if (isset($data['extra'][self::LEGACY_EXTRA_KEY])) {
-            unset($data['extra'][self::LEGACY_EXTRA_KEY]);
+        foreach (self::LEGACY_EXTRA_KEYS as $legacyKey) {
+            unset($data['extra'][$legacyKey]);
         }
 
         $data['extra'][self::EXTRA_KEY]['favourites'] = $names;

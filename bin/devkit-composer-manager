@@ -8,13 +8,13 @@ if (PHP_VERSION_ID < 80300) {
     if (is_file('/.dockerenv')) {
         $hint = 'Rebuild the Docker image: docker compose build --no-cache --pull app';
     } else {
-        $hint .= ' Or use Docker: docker compose build --no-cache --pull app && docker compose run --rm -it app php bin/devkit-composer-ui';
+        $hint .= ' Or use Docker: docker compose build --no-cache --pull app && docker compose run --rm -it app php bin/devkit-composer-manager';
     }
 
     fwrite(
         STDERR,
         sprintf(
-            "devkit-composer-ui requires PHP 8.3 or later.\nYou are running PHP %s.\n\n%s\n",
+            "devkit-composer-manager requires PHP 8.3 or later.\nYou are running PHP %s.\n\n%s\n",
             PHP_VERSION,
             $hint
         )

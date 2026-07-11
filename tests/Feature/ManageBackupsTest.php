@@ -21,7 +21,7 @@ test('manage backups menu creates a timestamped snapshot', function (): void {
     expect($tester->getStatusCode())->toBe(0)
         ->and($tester->getDisplay())->toContain('Backup saved:');
 
-    $backupDir = $dir . '/.devkit-composer-ui/backups';
+    $backupDir = $dir . '/.devkit-composer-manager/backups';
     expect(is_dir($backupDir))->toBeTrue()
         ->and(glob($backupDir . '/*.json'))->not->toBeEmpty();
 });

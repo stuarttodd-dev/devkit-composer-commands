@@ -13,7 +13,7 @@ use RuntimeException;
  */
 final readonly class ComposerJsonBackupRepository
 {
-    public const string BACKUP_DIR = '.devkit-composer-ui/backups';
+    public const string BACKUP_DIR = '.devkit-composer-manager/backups';
 
     public function __construct(
         private string $composerJsonPath,

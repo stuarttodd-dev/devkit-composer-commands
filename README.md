@@ -4,7 +4,7 @@
   <p>Interactive CLI for Composer scripts, dependencies, autoload, config, and repositories — with validation, favourites, and a Symfony TUI.</p>
 
   [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-  [![Packagist](https://img.shields.io/packagist/v/devkit/composer-ui?label=packagist&color=f28d1a&logo=packagist&logoColor=white)](https://packagist.org/packages/devkit/composer-ui)
+  [![Packagist](https://img.shields.io/packagist/v/devkit/composer-manager?label=packagist&color=f28d1a&logo=packagist&logoColor=white)](https://packagist.org/packages/devkit/composer-manager)
   [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
   [![Tests](https://github.com/stuarttodd-dev/devkit-composer-manager/actions/workflows/php-ci.yml/badge.svg)](https://github.com/stuarttodd-dev/devkit-composer-manager/actions)
 </div>
@@ -36,7 +36,7 @@
 
 This tool gives you a **single CLI** that walks up to the nearest `composer.json`, shows scripts in a table (with filters and favourites), runs them via `composer run-script`, and offers an interactive **`manage`** hub. On **PHP 8.4+** with **[symfony/tui](https://symfony.com/doc/current/tui.html)** installed, manage uses a full-screen TUI; on PHP 8.3 (or without TUI), the same flows use numbered console menus. Before mutating `composer.json`, it writes **`composer.json.bak`**.
 
-Package: **`devkit/composer-ui`**
+Package: **`devkit/composer-manager`**
 
 ---
 
@@ -66,7 +66,7 @@ Without this package (or on PHP 8.3), `manage` still works using console menus a
 ## Install
 
 ```bash
-composer require devkit/composer-ui
+composer require devkit/composer-manager
 ```
 
 <details>
@@ -92,12 +92,12 @@ composer install
     }
   ],
   "require-dev": {
-    "devkit/composer-ui": "@dev"
+    "devkit/composer-manager": "@dev"
   }
 }
 ```
 
-Then `composer update devkit/composer-ui`.
+Then `composer update devkit/composer-manager`.
 
 </details>
 
@@ -110,37 +110,37 @@ The CLI finds **`composer.json`** by walking up from the current working directo
 ### 1. Install the package
 
 ```bash
-composer require devkit/composer-ui
+composer require devkit/composer-manager
 ```
 
 ### 2. Run the binary
 
 ```bash
 # After composer require (consumer project)
-./vendor/bin/devkit-composer-ui --help
+./vendor/bin/devkit-composer-manager --help
 
 # This repo (development)
-php bin/devkit-composer-ui --help
+php bin/devkit-composer-manager --help
 ```
 
-> **Windows:** use `vendor\bin\devkit-composer-ui.bat` or `php vendor\bin\devkit-composer-ui`.
+> **Windows:** use `vendor\bin\devkit-composer-manager.bat` or `php vendor\bin\devkit-composer-manager`.
 
 ### 3. Open the interactive manager
 
 Needs a real terminal (TTY):
 
 ```bash
-./vendor/bin/devkit-composer-ui manage
+./vendor/bin/devkit-composer-manager manage
 # or, when stdin is a TTY:
-./vendor/bin/devkit-composer-ui
+./vendor/bin/devkit-composer-manager
 ```
 
 ### 4. List or run scripts without the menu
 
 ```bash
-./vendor/bin/devkit-composer-ui list
-./vendor/bin/devkit-composer-ui run tests
-./vendor/bin/devkit-composer-ui list --filter=test
+./vendor/bin/devkit-composer-manager list
+./vendor/bin/devkit-composer-manager run tests
+./vendor/bin/devkit-composer-manager list --filter=test
 ```
 
 ### Default command
@@ -171,10 +171,10 @@ composer commands:run -- tests --no-interaction
 Mount your project and run from the app root inside the container:
 
 ```bash
-docker compose run --rm -it composer php vendor/bin/devkit-composer-ui manage
+docker compose run --rm -it composer php vendor/bin/devkit-composer-manager manage
 ```
 
-Ensure `devkit/composer-ui` is installed in that project’s `composer.json`.
+Ensure `devkit/composer-manager` is installed in that project’s `composer.json`.
 
 ---
 
@@ -187,7 +187,7 @@ The easiest way to wire shortcuts is through **manage** itself — no hand-editi
 1. **Open manage** (from your project root):
 
    ```bash
-   ./vendor/bin/devkit-composer-ui manage
+   ./vendor/bin/devkit-composer-manager manage
    ```
 
 2. **Main menu** — choose **`Scripts`** (usually option `1`).
@@ -203,7 +203,7 @@ The easiest way to wire shortcuts is through **manage** itself — no hand-editi
 5. **Command line** — enter:
 
    ```
-   vendor/bin/devkit-composer-ui manage
+   vendor/bin/devkit-composer-manager manage
    ```
 
    Confirm the line when prompted. For a multi-line script, choose **Add another line** after each line; leave the line empty when finished.
@@ -224,16 +224,16 @@ Repeat **Scripts → Add script** for each row below:
 
 | Script name | Command line |
 |---|---|
-| `commands:list` | `vendor/bin/devkit-composer-ui list` |
-| `commands:run` | `vendor/bin/devkit-composer-ui run` |
-| `commands:favourite` | `vendor/bin/devkit-composer-ui favourite` |
-| `commands:add` | `vendor/bin/devkit-composer-ui add` |
-| `commands:edit` | `vendor/bin/devkit-composer-ui edit` |
-| `commands:remove` | `vendor/bin/devkit-composer-ui remove` |
-| `commands:manage` | `vendor/bin/devkit-composer-ui manage` |
-| `commands:guide` | `vendor/bin/devkit-composer-ui guide` |
-| `commands:help` | `vendor/bin/devkit-composer-ui help` |
-| `commands:cli` | `vendor/bin/devkit-composer-ui list-commands` |
+| `commands:list` | `vendor/bin/devkit-composer-manager list` |
+| `commands:run` | `vendor/bin/devkit-composer-manager run` |
+| `commands:favourite` | `vendor/bin/devkit-composer-manager favourite` |
+| `commands:add` | `vendor/bin/devkit-composer-manager add` |
+| `commands:edit` | `vendor/bin/devkit-composer-manager edit` |
+| `commands:remove` | `vendor/bin/devkit-composer-manager remove` |
+| `commands:manage` | `vendor/bin/devkit-composer-manager manage` |
+| `commands:guide` | `vendor/bin/devkit-composer-manager guide` |
+| `commands:help` | `vendor/bin/devkit-composer-manager help` |
+| `commands:cli` | `vendor/bin/devkit-composer-manager list-commands` |
 
 After that you can use `composer commands:list`, `composer commands:manage`, and so on.
 
@@ -248,27 +248,27 @@ Alternatively, paste this into the **consumer** project’s `composer.json`:
 ```json
 {
   "scripts": {
-    "commands:list": "vendor/bin/devkit-composer-ui list",
-    "commands:run": "vendor/bin/devkit-composer-ui run",
-    "commands:favourite": "vendor/bin/devkit-composer-ui favourite",
-    "commands:add": "vendor/bin/devkit-composer-ui add",
-    "commands:edit": "vendor/bin/devkit-composer-ui edit",
-    "commands:remove": "vendor/bin/devkit-composer-ui remove",
-    "commands:manage": "vendor/bin/devkit-composer-ui manage",
-    "commands:guide": "vendor/bin/devkit-composer-ui guide",
-    "commands:help": "vendor/bin/devkit-composer-ui help",
-    "commands:cli": "vendor/bin/devkit-composer-ui list-commands"
+    "commands:list": "vendor/bin/devkit-composer-manager list",
+    "commands:run": "vendor/bin/devkit-composer-manager run",
+    "commands:favourite": "vendor/bin/devkit-composer-manager favourite",
+    "commands:add": "vendor/bin/devkit-composer-manager add",
+    "commands:edit": "vendor/bin/devkit-composer-manager edit",
+    "commands:remove": "vendor/bin/devkit-composer-manager remove",
+    "commands:manage": "vendor/bin/devkit-composer-manager manage",
+    "commands:guide": "vendor/bin/devkit-composer-manager guide",
+    "commands:help": "vendor/bin/devkit-composer-manager help",
+    "commands:cli": "vendor/bin/devkit-composer-manager list-commands"
   }
 }
 ```
 
-In **this** repo, the same shortcuts use `@php bin/devkit-composer-ui …` so Composer invokes PHP on the checked-in binary.
+In **this** repo, the same shortcuts use `@php bin/devkit-composer-manager …` so Composer invokes PHP on the checked-in binary.
 
 ---
 
 ## Manage menu reference
 
-Open with `./vendor/bin/devkit-composer-ui manage` (or `composer commands:manage` once wired).
+Open with `./vendor/bin/devkit-composer-manager manage` (or `composer commands:manage` once wired).
 
 On **PHP 8.4+** with **symfony/tui**, menus use full-screen lists and a multi-line editor (Ctrl+Enter to submit). Otherwise numbered console menus are used. Destructive or structural changes show a **preview** and ask for confirmation before saving.
 
@@ -296,7 +296,7 @@ On **PHP 8.4+** with **symfony/tui**, menus use full-screen lists and a multi-li
 | **Add script** | Enter script name → enter one or more command lines → confirm each line → preview → save. Names use letters, digits, `._:-`. |
 | **Edit script** | Pick script → line manager (add, edit, remove lines) → save changes or back without saving. |
 | **Remove script** | Pick script → confirm → removed from `scripts`. |
-| **Toggle favourite** | Pick script → adds/removes from `extra.devkit-composer-ui.favourites` (shown as `*` in `list`). |
+| **Toggle favourite** | Pick script → adds/removes from `extra.devkit-composer-manager.favourites` (shown as `*` in `list`). |
 | **Back** | Return to main menu. |
 
 ---
@@ -374,7 +374,7 @@ Keys already present in `composer.json` are hidden from the preset list. Custom 
 
 ### Backups
 
-Snapshots live in `.devkit-composer-ui/backups/`. Every edit also writes a quick **`composer.json.bak`** next to your project file.
+Snapshots live in `.devkit-composer-manager/backups/`. Every edit also writes a quick **`composer.json.bak`** next to your project file.
 
 | Action | Instructions |
 |---|---|
@@ -410,9 +410,9 @@ Global option on all project-aware commands: **`--dir` / `-d`** — project root
 ### `list`
 
 ```bash
-vendor/bin/devkit-composer-ui list
-vendor/bin/devkit-composer-ui list --filter=test
-vendor/bin/devkit-composer-ui list --filter='/^test/' --regex
+vendor/bin/devkit-composer-manager list
+vendor/bin/devkit-composer-manager list --filter=test
+vendor/bin/devkit-composer-manager list --filter='/^test/' --regex
 ```
 
 | Option | Description |
@@ -423,9 +423,9 @@ vendor/bin/devkit-composer-ui list --filter='/^test/' --regex
 ### `run`
 
 ```bash
-vendor/bin/devkit-composer-ui run
-vendor/bin/devkit-composer-ui run tests
-vendor/bin/devkit-composer-ui run --favourites-only
+vendor/bin/devkit-composer-manager run
+vendor/bin/devkit-composer-manager run tests
+vendor/bin/devkit-composer-manager run --favourites-only
 ```
 
 | Option / argument | Description |
@@ -436,9 +436,9 @@ vendor/bin/devkit-composer-ui run --favourites-only
 ### `favourite`
 
 ```bash
-vendor/bin/devkit-composer-ui favourite add tests
-vendor/bin/devkit-composer-ui favourite remove tests
-vendor/bin/devkit-composer-ui favourite list
+vendor/bin/devkit-composer-manager favourite add tests
+vendor/bin/devkit-composer-manager favourite remove tests
+vendor/bin/devkit-composer-manager favourite list
 ```
 
 | Argument | Description |
@@ -446,13 +446,13 @@ vendor/bin/devkit-composer-ui favourite list
 | `action` | Required: `add`, `remove`, or `list` |
 | `name` | Script name (required for `add` / `remove`; must exist in `scripts`) |
 
-Favourites are stored in `extra.devkit-composer-ui.favourites`.
+Favourites are stored in `extra.devkit-composer-manager.favourites`.
 
 ### `add`
 
 ```bash
-vendor/bin/devkit-composer-ui add --name=qa --line="./vendor/bin/pest"
-vendor/bin/devkit-composer-ui add   # interactive prompts
+vendor/bin/devkit-composer-manager add --name=qa --line="./vendor/bin/pest"
+vendor/bin/devkit-composer-manager add   # interactive prompts
 ```
 
 | Option | Description |
@@ -463,8 +463,8 @@ vendor/bin/devkit-composer-ui add   # interactive prompts
 ### `edit`
 
 ```bash
-vendor/bin/devkit-composer-ui edit tests
-vendor/bin/devkit-composer-ui edit tests --line="phpunit" --line="echo done"
+vendor/bin/devkit-composer-manager edit tests
+vendor/bin/devkit-composer-manager edit tests --line="phpunit" --line="echo done"
 ```
 
 | Option / argument | Description |
@@ -475,8 +475,8 @@ vendor/bin/devkit-composer-ui edit tests --line="phpunit" --line="echo done"
 ### `remove`
 
 ```bash
-vendor/bin/devkit-composer-ui remove old-script
-vendor/bin/devkit-composer-ui remove old-script --force
+vendor/bin/devkit-composer-manager remove old-script
+vendor/bin/devkit-composer-manager remove old-script --force
 ```
 
 | Option / argument | Description |
@@ -487,8 +487,8 @@ vendor/bin/devkit-composer-ui remove old-script --force
 ### Help
 
 ```bash
-vendor/bin/devkit-composer-ui help
-vendor/bin/devkit-composer-ui help run
+vendor/bin/devkit-composer-manager help
+vendor/bin/devkit-composer-manager help run
 composer commands:help run
 ```
 
@@ -506,8 +506,8 @@ composer commands:help run
 - **Validation** — repositories, autoload paths, config keys/values, script names/lines, package names/constraints, and list filters are validated on input.
 - **Symfony TUI** — when `symfony/tui` is installed on PHP 8.4+, filterable full-screen pickers in interactive mode; otherwise console menus.
 - **Run** uses `php vendor/bin/composer run-script <name>` when that file exists, otherwise `composer` on your `PATH`.
-- **Backups** — timestamped snapshots in `.devkit-composer-ui/backups/`; quick `composer.json.bak` before each edit; restore can auto-backup current file and runs `composer update`.
-- **Favourites** — `extra.devkit-composer-ui.favourites` (legacy `extra.devkit-composer-commands.favourites` still read).
+- **Backups** — timestamped snapshots in `.devkit-composer-manager/backups/`; quick `composer.json.bak` before each edit; restore can auto-backup current file and runs `composer update`.
+- **Favourites** — `extra.devkit-composer-manager.favourites` (legacy `extra.devkit-composer-ui.favourites` and `extra.devkit-composer-commands.favourites` still read).
 - Saving `composer.json` may normalise formatting (Composer’s JSON writer).
 
 ---
@@ -518,7 +518,7 @@ From the project root, after dependencies are installed:
 
 ```bash
 composer install
-php bin/devkit-composer-ui list
+php bin/devkit-composer-manager list
 composer tests
 ```
 
@@ -527,10 +527,10 @@ You should see a table of script names and definitions, then passing Pest tests.
 **Optional one-liners:**
 
 ```bash
-php bin/devkit-composer-ui list --filter=tests
-php bin/devkit-composer-ui guide
-php bin/devkit-composer-ui help run
-php bin/devkit-composer-ui list --dir=/path/to/other/php/project
+php bin/devkit-composer-manager list --filter=tests
+php bin/devkit-composer-manager guide
+php bin/devkit-composer-manager help run
+php bin/devkit-composer-manager list --dir=/path/to/other/php/project
 composer commands:manage
 ```
 
@@ -557,8 +557,8 @@ composer commands:manage
    ```bash
    docker compose build --no-cache --pull
    docker compose run --rm app php -v   # must show PHP 8.3.x
-   docker compose run --rm app php bin/devkit-composer-ui list
-   docker compose run --rm -it app php bin/devkit-composer-ui   # interactive manage
+   docker compose run --rm app php bin/devkit-composer-manager list
+   docker compose run --rm -it app php bin/devkit-composer-manager   # interactive manage
    docker compose run --rm app composer tests
    ```
 

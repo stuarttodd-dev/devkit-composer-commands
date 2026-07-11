@@ -16,4 +16,4 @@ RUN composer install --no-interaction --prefer-dist --no-progress
 COPY . .
 RUN composer dump-autoload --optimize
 
-CMD ["php", "bin/devkit-composer-ui", "list"]
+CMD ["php", "bin/devkit-composer-manager", "list"]

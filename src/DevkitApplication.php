@@ -21,7 +21,7 @@ final class DevkitApplication extends BaseApplication
 {
     public function __construct()
     {
-        $name = 'devkit-composer-ui';
+        $name = 'devkit-composer-manager';
         $version = $this->detectVersion();
         parent::__construct($name, $version);
 
@@ -56,7 +56,7 @@ final class DevkitApplication extends BaseApplication
         $listAppCommands = new ListCommand();
         $listAppCommands->setName('list-commands');
         $listAppCommands->setDescription(
-            'List devkit-composer-ui CLI subcommands (not Composer project scripts)'
+            'List devkit-composer-manager CLI subcommands (not Composer project scripts)'
         );
 
         $commands[] = $listAppCommands;
@@ -71,6 +71,11 @@ final class DevkitApplication extends BaseApplication
         }
 
         try {
+            $v = InstalledVersions::getPrettyVersion('devkit/composer-manager');
+            if ($v !== null && $v !== '') {
+                return $v;
+            }
+
             $v = InstalledVersions::getPrettyVersion('devkit/composer-ui');
             if ($v !== null && $v !== '') {
                 return $v;
@@ -81,7 +86,7 @@ final class DevkitApplication extends BaseApplication
                 return $v;
             }
         } catch (\Throwable) {
-            // InstalledVersions may not know devkit/composer-ui when running outside Composer metadata.
+            // InstalledVersions may not know devkit/composer-manager when running outside Composer metadata.
         }
 
         return '1.0.0';

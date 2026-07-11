@@ -157,7 +157,7 @@ test('guide command runs', function (): void {
     $tester->execute([]);
 
     expect($tester->getStatusCode())->toBe(0)
-        ->and($tester->getDisplay())->toContain('devkit-composer-ui');
+        ->and($tester->getDisplay())->toContain('devkit-composer-manager');
 });
 
 test('list-commands shows CLI subcommands', function (): void {

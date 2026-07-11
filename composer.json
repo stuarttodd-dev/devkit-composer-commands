@@ -1,5 +1,5 @@
 {
-    "name": "devkit/composer-ui",
+    "name": "devkit/composer-manager",
     "description": "Structured Composer script discovery, favourites, and execution from the CLI",
     "homepage": "https://github.com/stuarttodd-dev/devkit-composer-manager",
     "support": {
@@ -16,7 +16,7 @@
     "version": "1.0.0",
     "license": "MIT",
     "bin": [
-        "bin/devkit-composer-ui"
+        "bin/devkit-composer-manager"
     ],
     "autoload": {
         "psr-4": {
@@ -64,16 +64,16 @@
             "@phpcbf",
             "@rector"
         ],
-        "commands:list": "@php bin/devkit-composer-ui list",
-        "commands:run": "@php bin/devkit-composer-ui run",
-        "commands:favourite": "@php bin/devkit-composer-ui favourite",
-        "commands:add": "@php bin/devkit-composer-ui add",
-        "commands:edit": "@php bin/devkit-composer-ui edit",
-        "commands:remove": "@php bin/devkit-composer-ui remove",
-        "commands:manage": "@php bin/devkit-composer-ui manage",
-        "commands:guide": "@php bin/devkit-composer-ui guide",
-        "commands:help": "@php bin/devkit-composer-ui help",
-        "commands:cli": "@php bin/devkit-composer-ui list-commands"
+        "commands:list": "@php bin/devkit-composer-manager list",
+        "commands:run": "@php bin/devkit-composer-manager run",
+        "commands:favourite": "@php bin/devkit-composer-manager favourite",
+        "commands:add": "@php bin/devkit-composer-manager add",
+        "commands:edit": "@php bin/devkit-composer-manager edit",
+        "commands:remove": "@php bin/devkit-composer-manager remove",
+        "commands:manage": "@php bin/devkit-composer-manager manage",
+        "commands:guide": "@php bin/devkit-composer-manager guide",
+        "commands:help": "@php bin/devkit-composer-manager help",
+        "commands:cli": "@php bin/devkit-composer-manager list-commands"
     },
     "config": {
         "allow-plugins": {
